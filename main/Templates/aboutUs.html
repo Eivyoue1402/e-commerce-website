@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}3legant. | About Us{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Breadcrumb & Header -->
+    <div class="mb-5">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small text-muted mb-2">
+                <li class="breadcrumb-item"><a href="/" class="text-muted">Home</a></li>
+                <li class="breadcrumb-item active text-dark" aria-current="page">About Us</li>
+            </ol>
+        </nav>
+        <h1 class="display-4 fw-bold">Better Living for <br>Every Space.</h1>
+    </div>
+
+    <!-- Story Section -->
+    <div class="row g-5 align-items-center mb-5">
+        <div class="col-lg-6">
+            <div class="p-4 p-md-5 bg-light rounded-4 shadow-sm">
+                <i class="bi bi-quote display-3 text-secondary opacity-25"></i>
+                <h3 class="fw-bold mb-3">Our Mission</h3>
+                <p class="text-secondary lh-lg mb-0">
+                    3legant was founded with a single purpose: to connect thoughtful readers and mindful collectors with curated, high-quality books and accessories that enrich everyday life. We believe good design and inspiring words belong in every corner of your home.
+                </p>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h3 class="fw-bold mb-3">Curated with Passion</h3>
+            <p class="text-secondary lh-lg mb-4">
+                Every title on our virtual shelves has been hand-selected for its craftsmanship, insight, and enduring value. Whether you’re diving into timeless classics or contemporary discoveries, we make your journey seamless and inspiring.
+            </p>
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="p-3 border rounded-3 text-center">
+                        <h2 class="fw-bold mb-1">10k+</h2>
+                        <small class="text-secondary">Happy Readers</small>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 border rounded-3 text-center">
+                        <h2 class="fw-bold mb-1">100%</h2>
+                        <small class="text-secondary">Curated Selection</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Value Propositions Section -->
+    <section class="features-section">
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-3">
+                <div class="feature-box">
+                    <div class="feature-icon"><i class="bi bi-truck"></i></div>
+                    <h4>Free Shipping</h4>
+                    <p>Order over $50 and receive complimentary fast shipping</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="feature-box">
+                    <div class="feature-icon"><i class="bi bi-currency-dollar"></i></div>
+                    <h4>Money-back</h4>
+                    <p>30 days guarantee for completely worry-free shopping</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="feature-box">
+                    <div class="feature-icon"><i class="bi bi-shield-lock"></i></div>
+                    <h4>Secure Payments</h4>
+                    <p>Secured by industry-standard encrypted payment gateways</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="feature-box">
+                    <div class="feature-icon"><i class="bi bi-headset"></i></div>
+                    <h4>24/7 Support</h4>
+                    <p>Phone and email dedicated customer support around the clock</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock content %}

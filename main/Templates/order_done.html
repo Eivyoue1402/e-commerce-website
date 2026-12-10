@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}3legant. | Order Complete{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="text-center fw-bold mb-4">Complete!</h1>
+
+    <!-- 3legant Checkout Stepper -->
+    <div class="checkout-stepper">
+        <div class="step-node completed">
+            <span class="step-badge"><i class="bi bi-check"></i></span>
+            <span>Shopping cart</span>
+        </div>
+        <div class="text-muted"><i class="bi bi-chevron-right"></i></div>
+        <div class="step-node completed">
+            <span class="step-badge"><i class="bi bi-check"></i></span>
+            <span>Checkout details</span>
+        </div>
+        <div class="text-muted"><i class="bi bi-chevron-right"></i></div>
+        <div class="step-node active">
+            <span class="step-badge">3</span>
+            <span>Order complete</span>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6 text-center py-4">
+            <div class="p-4 p-md-5 rounded-4 border bg-light shadow-sm">
+                <div class="mb-4">
+                    <span class="badge bg-success-subtle text-success p-3 rounded-circle">
+                        <i class="bi bi-check-lg display-4"></i>
+                    </span>
+                </div>
+                <h2 class="fw-bold mb-2">Thank you! 🎉</h2>
+                <h4 class="text-dark mb-3">Your order has been received</h4>
+                <p class="text-secondary mb-3">
+                    We've sent a confirmation email with order details and tracking instructions. Your curated items will be packaged with care!
+                </p>
+
+                {% if order %}
+                <div class="card p-3 my-4 bg-white border text-start shadow-sm rounded-3">
+                    <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                        <span class="text-secondary small">Order Reference:</span>
+                        <span class="fw-bold text-dark">#{{ order.id|stringformat:"05d" }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                        <span class="text-secondary small">Date:</span>
+                        <span class="fw-semibold text-dark">{{ order.date_added|date:"F d, Y" }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                        <span class="text-secondary small">Shipping to:</span>
+                        <span class="fw-semibold text-dark">{{ order.shipping_name }} ({{ order.shipping_city }})</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-secondary small">Total Items:</span>
+                        <span class="fw-semibold text-dark">{{ order.lines.count }} item{{ order.lines.count|pluralize }}</span>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                    <a href="{% url 'products-all' %}" class="btn-primary-3legant px-4 py-3">
+                        Continue Shopping <i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a href="{% url 'address_list' %}" class="btn-outline-3legant px-4 py-3">
+                        My Account
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

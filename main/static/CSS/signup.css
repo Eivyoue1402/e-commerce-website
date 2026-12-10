@@ -1,0 +1,42 @@
+.navbar-auth {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.navbar-toggler {
+  margin-left: 0.5rem;
+}
+
+.signup-panel {
+  max-width: 640px;
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+  padding: 1rem;
+  background: #fff;
+  scroll-margin-top: 1rem;
+}
+
+.signup-panel h1,
+.signup-panel h2 {
+  font-size: 1.75rem;
+}
+
+.signup-panel label {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.signup-panel .form-group {
+  margin-bottom: 0.875rem;
+}
+
+@media (max-width: 991.98px) {
+  .navbar {
+    flex-wrap: wrap;
+  }
+
+  .navbar-collapse {
+    flex-basis: 100%;
+  }
+}

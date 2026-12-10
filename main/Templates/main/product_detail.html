@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}3legant. | {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small text-muted">
+            <li class="breadcrumb-item"><a href="/" class="text-muted">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products-all' %}" class="text-muted">Shop</a></li>
+            <li class="breadcrumb-item active text-dark" aria-current="page">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Product Detail Split -->
+    <div class="row g-5 align-items-start product-detail-hero">
+        <!-- Left: Image Gallery -->
+        <div class="col-lg-6">
+            <div class="detail-img-box mb-3 shadow-sm">
+                {% with first_img=product.productimage_set.first %}
+                    {% if first_img and first_img.image %}
+                        <img id="mainProductImage" src="{{ first_img.image.url }}" alt="{{ product.name }}" class="img-fluid rounded">
+                    {% else %}
+                        <div class="py-5 text-muted text-center" style="min-height: 400px; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-book display-1 opacity-25"></i>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- Thumbnails List -->
+            {% if product.productimage_set.count > 1 %}
+            <div class="d-flex gap-2 overflow-auto pb-2">
+                {% for img in product.productimage_set.all %}
+                <button type="button" class="btn p-0 border rounded overflow-hidden" style="width: 80px; height: 80px;" onclick="document.getElementById('mainProductImage').src = '{{ img.image.url }}'">
+                    {% if img.thumbnail %}
+                        <img src="{{ img.thumbnail.url }}" alt="{{ product.name }}" class="w-100 h-100 object-fit-cover">
+                    {% else %}
+                        <img src="{{ img.image.url }}" alt="{{ product.name }}" class="w-100 h-100 object-fit-cover">
+                    {% endif %}
+                </button>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right: Product Info -->
+        <div class="col-lg-6">
+            <!-- Rating -->
+            <div class="d-flex align-items-center gap-2 mb-2 text-warning small">
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-half"></i>
+                <span class="text-secondary ms-1">(11 Reviews)</span>
+            </div>
+
+            <!-- Name -->
+            <h1 class="detail-title">{{ product.name }}</h1>
+
+            <!-- Price & Stock -->
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="detail-price mb-0">${{ product.price }}</div>
+                {% if product.in_stock %}
+                    <span class="detail-stock-badge detail-stock-in"><i class="bi bi-check-circle-fill me-1"></i> In Stock</span>
+                {% else %}
+                    <span class="detail-stock-badge detail-stock-out"><i class="bi bi-x-circle-fill me-1"></i> Out of Stock</span>
+                {% endif %}
+            </div>
+
+            <!-- Description -->
+            <p class="text-secondary mb-4" style="line-height: 1.7;">
+                {{ product.description|linebreaksbr|default:"No description provided for this product." }}
+            </p>
+
+            <hr class="my-4">
+
+            <!-- Actions -->
+            {% if product.in_stock %}
+            <form method="post" action="{% url 'add_to_basket' %}" class="d-flex flex-column flex-sm-row align-items-stretch gap-3 mb-4" id="addToCartForm">
+                {% csrf_token %}
+                <input type="hidden" name="product_id" value="{{ product.id }}">
+
+                <!-- Quantity Stepper -->
+                <div class="qty-stepper d-inline-flex align-items-center justify-content-between border rounded px-2" style="height: 52px; min-width: 130px; background-color: #F3F5F7;">
+                    <button type="button" class="qty-btn" id="btnMinus" aria-label="Decrease quantity">
+                        <i class="bi bi-dash fs-5"></i>
+                    </button>
+                    <input type="number" name="quantity" id="productQty" value="1" min="1" max="99" class="qty-input text-center fw-bold border-0 bg-transparent" style="width: 45px;">
+                    <button type="button" class="qty-btn" id="btnPlus" aria-label="Increase quantity">
+                        <i class="bi bi-plus fs-5"></i>
+                    </button>
+                </div>
+
+                <button type="submit" class="btn-primary-3legant flex-grow-1 py-3" id="btnAddToCart">
+                    <i class="bi bi-bag-plus me-2"></i> Add to Cart
+                </button>
+                <button type="button" class="btn-outline-3legant py-3 px-4" title="Save to wishlist">
+                    <i class="bi bi-heart"></i>
+                </button>
+            </form>
+            <div id="cartFeedback" class="alert alert-success d-none py-2 small" role="alert">
+                <i class="bi bi-check-circle-fill me-1"></i> Added to your cart! <a href="{% url 'basket' %}" class="alert-link text-decoration-underline ms-2">View Cart &rarr;</a>
+            </div>
+            {% else %}
+            <div class="alert alert-secondary py-3">
+                <i class="bi bi-exclamation-circle me-2"></i> This product is currently sold out.
+            </div>
+            {% endif %}
+
+            <!-- Meta details -->
+            <div class="bg-light p-3 rounded-3 small">
+                <div class="row mb-2">
+                    <div class="col-4 text-secondary">SKU:</div>
+                    <div class="col-8 fw-semibold">PRD-{{ product.id|stringformat:"04d" }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4 text-secondary">Category / Tags:</div>
+                    <div class="col-8 fw-semibold">
+                        {% for tag in product.tags.all %}
+                            <a href="{% url 'products' tag.slug %}" class="badge bg-secondary text-white text-decoration-none me-1">{{ tag.name }}</a>
+                        {% empty %}
+                            <span class="text-muted">General</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-4 text-secondary">Last updated:</div>
+                    <div class="col-8 fw-semibold">{{ product.date_updated|date:"F d, Y" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Tabs -->
+    <div class="my-5 pt-4 border-top">
+        <ul class="nav nav-tabs border-0 gap-4 mb-4" id="productTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active border-0 border-bottom border-dark border-2 pb-2 fw-semibold" id="desc-tab" data-bs-toggle="tab" data-bs-target="#desc" type="button" role="tab">Additional Info</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-secondary border-0 pb-2 fw-semibold" id="shipping-tab" data-bs-toggle="tab" data-bs-target="#shipping" type="button" role="tab">Shipping & Returns</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-secondary border-0 pb-2 fw-semibold" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">Reviews (11)</button>
+            </li>
+        </ul>
+        <div class="tab-content text-secondary" id="productTabsContent">
+            <div class="tab-pane fade show active" id="desc" role="tabpanel">
+                <div class="p-3 bg-light rounded-3">
+                    <p>{{ product.description|default:"All items are carefully packaged and inspected prior to dispatch to ensure pristine condition upon arrival." }}</p>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="shipping" role="tabpanel">
+                <div class="p-3 bg-light rounded-3">
+                    <p>Free standard shipping on all orders over $50. Standard delivery takes 3-5 business days. 30-day hassle-free returns policy.</p>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="reviews" role="tabpanel">
+                <div class="p-3 bg-light rounded-3">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="text-warning">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                        </div>
+                        <span class="fw-bold text-dark">5.0 / 5.0</span>
+                    </div>
+                    <p class="mb-1 text-dark fw-semibold">"Fantastic quality and fast shipping! Exactly as shown in the photos."</p>
+                    <small class="text-muted">— Verified Customer</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const qtyInput = document.getElementById("productQty");
+    const btnMinus = document.getElementById("btnMinus");
+    const btnPlus = document.getElementById("btnPlus");
+    const form = document.getElementById("addToCartForm");
+    const feedback = document.getElementById("cartFeedback");
+
+    if (btnMinus && qtyInput) {
+        btnMinus.addEventListener("click", function () {
+            let val = parseInt(qtyInput.value, 10) || 1;
+            if (val > 1) {
+                qtyInput.value = val - 1;
+            }
+        });
+    }
+
+    if (btnPlus && qtyInput) {
+        btnPlus.addEventListener("click", function () {
+            let val = parseInt(qtyInput.value, 10) || 1;
+            if (val < 99) {
+                qtyInput.value = val + 1;
+            }
+        });
+    }
+
+    if (form) {
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const formData = new FormData(form);
+
+            fetch("{% url 'add_to_basket' %}", {
+                method: "POST",
+                body: formData,
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "application/json"
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "success") {
+                    // Update header badge
+                    let badge = document.querySelector(".header-action-icon .badge-counter");
+                    if (!badge) {
+                        const cartIcon = document.querySelector("a[href='{% url 'basket' %}']");
+                        if (cartIcon) {
+                            badge = document.createElement("span");
+                            badge.className = "badge-counter";
+                            cartIcon.appendChild(badge);
+                        }
+                    }
+                    if (badge) {
+                        badge.textContent = data.basket_count;
+                        badge.style.display = data.basket_count > 0 ? "inline-flex" : "none";
+                    }
+
+                    // Show success feedback
+                    if (feedback) {
+                        feedback.classList.remove("d-none");
+                        feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        setTimeout(() => {
+                            feedback.classList.add("d-none");
+                        }, 5000);
+                    }
+                }
+            })
+            .catch(() => {
+                // Fallback to normal form submit if fetch fails
+                form.submit();
+            });
+        });
+    }
+});
+</script>
+{% endblock extra_scripts %}
+{% endblock content %}

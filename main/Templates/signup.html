@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}3legant. | Sign Up{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-0 auth-wrapper">
+        <!-- Left Side: Brand Visual -->
+        <div class="col-lg-6 d-none d-lg-flex auth-banner-side">
+            <div>
+                <a href="/" class="brand-font fs-3 text-dark text-decoration-none fw-bold">3legant<span class="text-secondary">.</span></a>
+            </div>
+            <div class="my-auto text-center py-5">
+                <i class="bi bi-stars display-1 text-dark opacity-50 mb-4 d-block"></i>
+                <h2 class="display-6 fw-bold">Join 3legant.</h2>
+                <p class="text-secondary max-w-sm mx-auto">Create an account to start curating your library, enjoy fast checkouts, and receive exclusive member perks.</p>
+            </div>
+            <div class="small text-muted">
+                &copy; 2026 3legant Inc. All rights reserved.
+            </div>
+        </div>
+
+        <!-- Right Side: Sign Up Form -->
+        <div class="col-lg-6 auth-form-side">
+            <div class="auth-form-card">
+                <h1 class="h2 fw-bold mb-2">Sign Up</h1>
+                <p class="text-secondary mb-4">
+                    Already have an account? <a href="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="fw-semibold text-dark text-decoration-underline">Sign in</a>
+                </p>
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2 small">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'signup' %}">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label small fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <div class="form-text small text-muted">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                        <div class="text-danger small mt-1">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <input type="hidden" name="next" value="{{ request.POST.next|default:'/' }}">
+
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="termsCheck" required checked>
+                        <label class="form-check-label small text-secondary" for="termsCheck">
+                            I agree with <a href="#" class="text-dark fw-semibold">Privacy Policy</a> and <a href="#" class="text-dark fw-semibold">Terms of Use</a>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-primary-3legant w-100 py-3">
+                        Sign Up
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

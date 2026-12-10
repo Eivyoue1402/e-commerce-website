@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}3legant. | Shop All Products{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Breadcrumb & Header -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small text-muted mb-2">
+                <li class="breadcrumb-item"><a href="/" class="text-muted">Home</a></li>
+                <li class="breadcrumb-item active text-dark" aria-current="page">Shop</li>
+            </ol>
+        </nav>
+        <h1 class="display-5 fw-bold">Shop Page</h1>
+        <p class="text-secondary">Explore all our curated pieces crafted for modern living.</p>
+    </div>
+
+    <!-- Filter & Sort Bar -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
+        <!-- Categories / Tags navigation -->
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="text-secondary small me-2 fw-semibold">CATEGORIES:</span>
+            <a href="{% url 'products-all' %}" class="btn btn-sm {% if not view.kwargs.tag or view.kwargs.tag == 'all' %}btn-dark{% else %}btn-light border{% endif %} rounded-pill px-3">
+                All Products
+            </a>
+            <!-- If tags exist in view/model -->
+            {% if tags %}
+                {% for tag in tags %}
+                <a href="{% url 'products' tag.slug %}" class="btn btn-sm {% if view.kwargs.tag == tag.slug %}btn-dark{% else %}btn-light border{% endif %} rounded-pill px-3">
+                    {{ tag.name }}
+                </a>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-muted small">Showing {{ page_obj.start_index|default:1 }}-{{ page_obj.end_index|default:page_obj.paginator.count }} of {{ page_obj.paginator.count }} products</span>
+        </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="row g-4 mb-5">
+        {% for product in page_obj %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    {% if product.in_stock %}
+                        <span class="badge-tag">NEW</span>
+                    {% else %}
+                        <span class="badge-tag bg-secondary text-white">SOLD OUT</span>
+                    {% endif %}
+
+                    {% with img=product.productimage_set.first %}
+                        {% if img and img.thumbnail %}
+                            <img src="{{ img.thumbnail.url }}" alt="{{ product.name }}">
+                        {% elif img and img.image %}
+                            <img src="{{ img.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted">
+                                <i class="bi bi-book display-4 opacity-50"></i>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+
+                    {% if product.in_stock %}
+                    <form method="post" action="{% url 'add_to_basket' %}" class="product-quick-add">
+                        {% csrf_token %}
+                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                        <button type="submit" class="btn-primary-3legant w-100 py-2 small shadow-sm">
+                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <div class="product-content">
+                    <div class="product-rating">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-half"></i>
+                    </div>
+                    <h3 class="product-title">
+                        <a href="{% url 'product' product.slug %}">{{ product.name }}</a>
+                    </h3>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <div class="product-price">${{ product.price }}</div>
+                        <a href="{% url 'product' product.slug %}" class="btn-link-arrow small">
+                            Details <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 py-5 text-center text-muted">
+            <i class="bi bi-inbox fs-1 mb-3 d-block"></i>
+            <h5>No products found</h5>
+            <p>We couldn't find any products in this selection.</p>
+            <a href="{% url 'products-all' %}" class="btn-primary-3legant mt-2">View All Products</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Page navigation" class="d-flex justify-content-center my-5">
+        <ul class="pagination gap-2 border-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link rounded-circle border-0 bg-light text-dark d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" href="?page={{ page_obj.previous_page_number }}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+
+            {% for pagenum in page_obj.paginator.page_range %}
+                {% if page_obj.number == pagenum %}
+                <li class="page-item active">
+                    <span class="page-link rounded-circle border-0 bg-dark text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">{{ pagenum }}</span>
+                </li>
+                {% else %}
+                <li class="page-item">
+                    <a class="page-link rounded-circle border-0 bg-light text-dark d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" href="?page={{ pagenum }}">{{ pagenum }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link rounded-circle border-0 bg-light text-dark d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" href="?page={{ page_obj.next_page_number }}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".product-quick-add").forEach(form => {
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const btn = form.querySelector("button[type=submit]");
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status"></span> Adding...`;
+            btn.disabled = true;
+
+            const formData = new FormData(form);
+            fetch("{% url 'add_to_basket' %}", {
+                method: "POST",
+                body: formData,
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "application/json"
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "success") {
+                    let badge = document.querySelector(".header-action-icon .badge-counter");
+                    if (!badge) {
+                        const cartIcon = document.querySelector("a[href='{% url 'basket' %}']");
+                        if (cartIcon) {
+                            badge = document.createElement("span");
+                            badge.className = "badge-counter";
+                            cartIcon.appendChild(badge);
+                        }
+                    }
+                    if (badge) {
+                        badge.textContent = data.basket_count;
+                        badge.style.display = data.basket_count > 0 ? "inline-flex" : "none";
+                    }
+                    btn.innerHTML = `<i class="bi bi-check-lg me-1"></i> Added!`;
+                    btn.classList.replace("btn-primary-3legant", "btn-success");
+                    setTimeout(() => {
+                        btn.innerHTML = originalContent;
+                        btn.classList.replace("btn-success", "btn-primary-3legant");
+                        btn.disabled = false;
+                    }, 2000);
+                }
+            })
+            .catch(() => {
+                form.submit();
+            });
+        });
+    });
+});
+</script>
+{% endblock extra_scripts %}
+{% endblock content %}

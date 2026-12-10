@@ -1,0 +1,14 @@
+[
+{
+  "model": "main.producttag",
+  "fields": {
+    "name": "hello kitty",
+    "slug": "hello-kitty",
+    "description": "hello kitty blind box keychain",
+    "active": true,
+    "products": [
+      1
+    ]
+  }
+}
+]
